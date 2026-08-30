@@ -48,6 +48,31 @@ describe('GitHub metadata', () => {
     }
   });
 
+  it('keeps reports downloadable in every copy-ready workflow', async () => {
+    const workflowDocuments = [
+      'README.md',
+      'docs/configuration.md',
+      'docs/dogfooding.md',
+    ];
+
+    for (const path of workflowDocuments) {
+      const document = await readFile(path, 'utf8');
+      expect(document).toContain(
+        'uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1',
+      );
+      expect(document).toContain('if: ${{ always() }}');
+      expect(document).toContain(
+        '.downstream-canary-results/downstream-canary-report.v1.json',
+      );
+      expect(document).toContain(
+        '.downstream-canary-results/downstream-canary-report.md',
+      );
+      expect(document).toContain('if-no-files-found: warn');
+      expect(document).toContain('retention-days: 14');
+      expect(document).toContain('include-hidden-files: true');
+    }
+  });
+
   it('distributes exact notices for bundled runtime dependencies', async () => {
     const manifest = JSON.parse(await readFile('package.json', 'utf8')) as {
       readonly files?: readonly string[];

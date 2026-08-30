@@ -23,9 +23,23 @@ jobs:
           consumers: |
             acme/example-client@0123456789abcdef0123456789abcdef01234567
             acme/example-tool@abcdef0123456789abcdef0123456789abcdef01
+
+      - name: Upload Downstream Canary reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: downstream-canary-report
+          path: |
+            .downstream-canary-results/downstream-canary-report.v1.json
+            .downstream-canary-results/downstream-canary-report.md
+          if-no-files-found: warn
+          retention-days: 14
+          include-hidden-files: true
 ```
 
-The workflow must use `pull_request`, a GitHub-hosted Ubuntu runner, `contents: read`, and no secrets. Pin both actions to full commit SHAs. The Action enforces GitHub Actions, Linux, `RUNNER_ENVIRONMENT=github-hosted`, rejection of `pull_request_target`, and a local Unix Docker daemon.
+The workflow must use `pull_request`, a GitHub-hosted Ubuntu runner, `contents: read`, and no secrets. Pin every action to a full commit SHA. The Action enforces GitHub Actions, Linux, `RUNNER_ENVIRONMENT=github-hosted`, rejection of `pull_request_target`, and a local Unix Docker daemon.
+
+The report upload uses `always()` so a blocking `candidate-regression` does not discard the evidence needed to diagnose it. It uploads only the versioned JSON report and Markdown summary, warns without masking the original result if setup failed before report generation, and expires the artifact after 14 days. `include-hidden-files: true` is required because the default output directory is dot-prefixed.
 
 Action mode has no `config` input and never checks whether `.downstream-canary.yml` exists. If a legacy or injected `INPUT_CONFIG` value is present, it fails closed. Consumer identities and explicit manager/test/limit overrides come from the Action invocation. If an override is omitted, convention detection reads only root package metadata and the exact pinned consumer checkout; candidate YAML cannot alter the policy. The Action-version defaults are a 600-second command limit and a 2,700-second monotonic whole-run limit.
 

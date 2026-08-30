@@ -4,7 +4,9 @@ All notable changes to this project will be documented here. The format follows 
 
 ## [Unreleased]
 
-No changes are currently queued after v0.1.0.
+### Changed
+
+- Copy-ready GitHub Actions workflows now preserve the versioned JSON report and Markdown summary as a 14-day artifact after compatible, blocking, and report-producing error outcomes.
 
 ## [0.1.0] - 2026-08-13
 

@@ -59,9 +59,23 @@ jobs:
           consumers: |
             acme/example-client@0123456789abcdef0123456789abcdef01234567
             acme/example-tool@abcdef0123456789abcdef0123456789abcdef01
+
+      - name: Upload Downstream Canary reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: downstream-canary-report
+          path: |
+            .downstream-canary-results/downstream-canary-report.v1.json
+            .downstream-canary-results/downstream-canary-report.md
+          if-no-files-found: warn
+          retention-days: 14
+          include-hidden-files: true
 ```
 
 This example pins the reviewed v0.1.0 implementation commit. Keep the full commit SHA rather than replacing it with a branch or mutable tag. The Action fails closed unless it is running in GitHub Actions on a GitHub-hosted Linux runner, rejects `pull_request_target`, and accepts only an unset or local Unix-socket `DOCKER_HOST`. It needs no secrets and only `contents: read`.
+
+The upload step runs after compatible and blocking comparisons, so the versioned JSON evidence and readable Markdown summary remain downloadable from the workflow run for 14 days. A setup failure before report generation produces an upload warning without replacing the original Downstream Canary result. Keep `include-hidden-files: true`: the default report directory starts with a dot.
 
 Action mode never reads `.downstream-canary.yml`. The Action invocation selects consumers, overrides, output location, and resource limits; conventional package-manager and test-script detection is restricted to the selected root package manifests and lockfiles. The resolved policy, its canonical SHA-256, and each exact test argument array are recorded in the report. The local CLI has a separate, explicit `--local --candidate-root <path>` boundary and may use YAML.
 

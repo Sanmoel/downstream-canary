@@ -27,7 +27,21 @@ jobs:
         with:
           consumers: |
             OWNER/REAL_PUBLIC_CONSUMER@REPLACE_WITH_CONSUMER_FULL_SHA
+
+      - name: Upload Downstream Canary reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: downstream-canary-report
+          path: |
+            .downstream-canary-results/downstream-canary-report.v1.json
+            .downstream-canary-results/downstream-canary-report.md
+          if-no-files-found: warn
+          retention-days: 14
+          include-hidden-files: true
 ```
+
+The upload runs even when Downstream Canary blocks the pull request, preserving the exact JSON and Markdown evidence needed for diagnosis and pilot feedback. Download `downstream-canary-report` from the workflow run before its 14-day retention period expires.
 
 ## Consumer-selection checklist
 
